@@ -415,6 +415,42 @@ const generalItems = [
 
 const genericItems = [
   {
+    label: 'iestream : lib::IEStream<int>',
+    userObject: {
+      elementType: 'atomicModel',
+      model_name: 'lib::IEStream<int>',
+      unique_id: 'iestream',
+      json: {
+        model: {
+          x: {},
+          y: {
+            out: 'int'
+          },
+          s: {},
+          delta_int: {
+            "otherwise": {}
+          },
+          delta_ext: {
+            "otherwise": {}
+          },
+          delta_con: {},
+          lambda: {
+            "otherwise": {}
+          },
+          ta: {
+            "otherwise": "sigma"
+          }
+        },
+        include_sets: ["default_sets.json"],
+        parameters: {}
+      },
+    },
+    width: 120,
+    height: 60,
+    style: DEFAULT_STYLES.atomicModel
+  },
+
+  {
     label: 'Generic Atomic',
     userObject: {
       elementType: 'atomicModel',

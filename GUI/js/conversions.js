@@ -432,10 +432,26 @@ export class ConversionManager {
 
     // convert internal component_id -> exported id
     if (Array.isArray(modelCopy.components)) {
-        modelCopy.components = modelCopy.components.map(c => ({
-            model: c.model,
-            id: c.component_id ?? c.id
-        }));
+        modelCopy.components = modelCopy.components.map(c => {
+            const component = {
+                model: c.model,
+                id: c.component_id ?? c.id
+            };
+
+            if (Array.isArray(c.args) && c.args.length > 0) {
+                component.args = c.args;
+            }
+
+            if (c.is_library) {
+                component.is_library = true;
+            }
+
+            if (c.header) {
+                component.header = c.header;
+            }
+
+            return component;
+        });
     }
 
     return {

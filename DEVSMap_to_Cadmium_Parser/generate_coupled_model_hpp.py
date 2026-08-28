@@ -86,9 +86,42 @@ def include_component_models(coupled_model):
     components = get_components(coupled_model)
     include_statements = ""
     for component in components:
-        include_statements += '#include "' + component["model"].lower() + '.hpp"\n'
+        model_name = str(component.get("model", "")).strip()
+        is_library = bool(component.get("is_library")) or model_name.startswith("lib::")
+        header = component.get("header")
+
+        if is_library and header:
+            include_statements += f'#include <{header}>\n'
+        elif not is_library and not model_name.startswith("lib::"):
+            include_statements += '#include "' + model_name.lower() + '.hpp"\n'
     include_statements += '\n'
     return include_statements
+
+
+def serialize_constructor_args(component):
+    '''
+    Normalizes constructor arguments from the DEVSMap element into a list of C++-ready expressions.
+    '''
+    raw_args = component.get("args", [])
+
+    if isinstance(raw_args, str):
+        raw_args = [raw_args]
+
+    if not isinstance(raw_args, list):
+        return []
+
+    serialized = []
+    for arg in raw_args:
+        if arg is None:
+            continue
+        value = str(arg).strip()
+        if value == "":
+            continue
+        if value.startswith(('"', "'", "{", "[", "(", "std::", "true", "false")):
+            serialized.append(value)
+        else:
+            serialized.append('"' + value + '"')
+    return serialized
 
 
 def normalize_cpp_type(data_type):
@@ -251,7 +284,12 @@ def generate_coupled_model_struct(model_name, model):
     for component in components:
         component_model_name = component["model"]
         model_id = component["id"]
-        component_statements += ('\t\tauto ' + model_id +' = addComponent<' + component_model_name +'>("' + model_id + '");\n')
+        extra_args = serialize_constructor_args(component)
+        if extra_args:
+            args_str = ", " + ", ".join(extra_args)
+        else:
+            args_str = ""
+        component_statements += ('\t\tauto ' + model_id +' = addComponent<' + component_model_name +'>("' + model_id + '"' + args_str + ');\n')
     constructor += component_statements + '\n'
         
     # addCoupling statements
